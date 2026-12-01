@@ -12,9 +12,17 @@ let asset = null;
 
 export async function loadPlayerAsset(url = 'assets/models/player.glb', onProgress) {
   if (asset) return asset;
-  const gltf = await new GLTFLoader().loadAsync(url, (e) => {
-    if (onProgress && e.total) onProgress(e.loaded / e.total);
-  });
+  let gltf;
+  if (typeof window !== 'undefined' && window.__PLAYER_GLB_B64) {
+    // build empacotada: modelo embutido em base64 (hospedagens que não servem .glb)
+    const bin = Uint8Array.from(atob(window.__PLAYER_GLB_B64), (c) => c.charCodeAt(0));
+    gltf = await new GLTFLoader().parseAsync(bin.buffer, '');
+    if (onProgress) onProgress(1);
+  } else {
+    gltf = await new GLTFLoader().loadAsync(url, (e) => {
+      if (onProgress && e.total) onProgress(e.loaded / e.total);
+    });
+  }
   const root = gltf.scene;
   const skinned = [];
   root.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });

@@ -1,0 +1,15 @@
+{
+  "name": "football-elite-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FOOTBALL ELITE 2027 — jogo de futebol 3D para navegador",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "build": "node tools/build.mjs",
+    "model": "python3 tools/blender/build_player.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

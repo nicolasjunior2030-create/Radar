@@ -26,6 +26,12 @@ módulos ES e o carregamento do modelo 3D fora de HTTP.
 
 Requisitos: navegador com WebGL 2 (Chrome, Edge, Firefox, Safari 16.4+, Chrome Android).
 
+Build de produção (opcional, gera `dist/` com um único JS minificado e o modelo embutido):
+
+```bash
+npm install && npm run build
+```
+
 ## Modos
 
 | Menu | O que faz |
