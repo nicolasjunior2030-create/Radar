@@ -61,22 +61,71 @@ npm install && npm run build
 
 ## Controles
 
-| Ação | Teclado | Controle (Xbox / PS) | Toque |
-|---|---|---|---|
-| Mover | W A S D / setas | Analógico esquerdo | Analógico virtual |
-| Corrida | Shift | RT / R2 | Corrida |
-| Passe curto · Desarme | J | A / ✕ | Passe / Desarme |
-| Chute (segure p/ força) · Carrinho | K | B / ○ | Chute / Carrinho |
-| Lançamento · Pressão | I | Y / △ | Lançamento / Pressão |
-| Passe longo · Cruzamento · Marcação | L | X / □ | Cruzamento / Marcação |
-| Chute colocado | O | RB / R1 | — |
-| Chute forte | Espaço | LT / L2 | — |
-| Drible | E | Analógico direito / R3 | Drible |
-| Trocar jogador | Q | LB / L1 | Trocar (na defesa) |
-| Pausa | Esc / P | Start | ⏸ |
+### Celular e tablet (toque)
 
-Os botões de toque mudam de função automaticamente entre ataque e defesa, e podem ser
-reposicionados em *Configurações → Controles → Ajustar controles de toque*.
+```
+ ┌──────────────────────────────────────────────────────────────┐
+ │ placar                     radar                         ⏸  │
+ │                                          LANÇAMENTO          │
+ │                                                     DRIBLE   │
+ │                          CRUZAMENTO       ( CHUTAR )         │
+ │  ( analógico )                                               │
+ │                CARRINHO        PASSE                 CORRER  │
+ └──────────────────────────────────────────────────────────────┘
+```
+
+- **Analógico** no canto inferior esquerdo, 360° e com intensidade (empurrar pouco = andar).
+  Se o dedo tocar longe dele, a base vai até o dedo e volta ao soltar.
+- **Botões** circulares, escuros e translúcidos com ícones brancos. **Chutar** é o maior;
+  **Correr** fica no canto inferior direito. Tudo se ajusta ao tamanho da tela (celular → tablet)
+  sem sobreposição, e pode ser reposicionado/redimensionado em *Configurações → Controles*.
+- **Multitoque**: dá para mover, correr e passar/chutar ao mesmo tempo.
+- Os botões mudam conforme a situação:
+
+| Botão | Com a bola (ataque) | Sem a bola (defesa) |
+|---|---|---|
+| Chutar (maior) | Chute — segure para mais força | Desarme (longe: investe no portador) |
+| Passe | Passe pela mira | Trocar jogador |
+| Lançamento | Bola em profundidade pela mira | Pressão de um companheiro (segurar) |
+| Cruzamento | Passe longo / cruzamento pela mira | Marcação / contenção (segurar) |
+| Drible | Drible com arrancada | — |
+| Carrinho | — (bola dividida) | Carrinho |
+| Correr | Corrida (segurar) | Corrida (segurar) |
+
+### Passe pela mira
+
+![Mira e controles de toque](docs/controles-mira.jpg)
+
+A direção do analógico é a mira (seta verde sob o jogador). Ao apertar Passe, Lançamento
+ou Cruzamento:
+
+1. o jogo procura os companheiros **dentro do cone da mira** (posição prevista deles);
+2. escolhe o **mais alinhado** com a direção — a distância só desempata, e o mais próximo
+   em outra direção **nunca** é escolhido;
+3. ajusta força e trajetória (rasteira, em profundidade ou pelo alto) para a bola chegar
+   onde o companheiro vai estar;
+4. se ninguém estiver na mira, a bola vai **livre na direção escolhida**;
+5. o receptor (anel azul enquanto você mira) vai ao encontro da bola e a domina; o controle
+   passa para ele automaticamente.
+
+Sem tocar no analógico, a mira é a direção para onde o jogador está virado.
+
+### Teclado e controle
+
+| Ação | Teclado | Controle (Xbox / PS) |
+|---|---|---|
+| Mover / mirar | W A S D / setas | Analógico esquerdo |
+| Corrida | Shift | RT / R2 |
+| Passe curto · Desarme | J | A / ✕ |
+| Chute (segure p/ força) · Carrinho | K | B / ○ |
+| Lançamento · Pressão | I | Y / △ |
+| Passe longo · Cruzamento · Marcação | L | X / □ |
+| Chute colocado | O | RB / R1 |
+| Chute forte | Espaço | LT / L2 |
+| Drible | E | Analógico direito / R3 |
+| Trocar jogador | Q | LB / L1 |
+| Pausa | Esc / P | Start |
+
 Bolas paradas mostram as instruções na tela (mira com a direção).
 
 ## Tecnologia e otimização

@@ -145,7 +145,9 @@ export class MatchScreen {
         // ataque quando o time tem a bola (ou foi o último a tocar nela); defesa quando o adversário tem
         const ct = this.control?.team;
         const o = m.ball.owner || m.ball.holder;
-        const atk = o ? o.team === ct : (m.lastTouchTeam ? m.lastTouchTeam === ct : true);
+        let atk = o ? o.team === ct : (m.lastTouchTeam ? m.lastTouchTeam === ct : true);
+        // saída de bola e bolas paradas: modo ataque para quem cobra
+        if ((m.state === 'kickoff' || m.state === 'setpiece' || m.state === 'shootout') && m.restart) atk = m.restart.team === ct;
         this.touch.setContext(atk);
       }
     }
