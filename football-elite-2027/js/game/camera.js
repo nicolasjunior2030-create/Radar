@@ -94,7 +94,7 @@ export class CameraDirector {
         const aspK = clamp(1.78 / Math.max(aspect, 0.5), 0.8, 1.6);
         fov = baseFov * aspK;
         const xs = clamp(F.x, -PITCH.HL + 6, PITCH.HL - 6);
-        px = xs * 0.88; py = H; pz = PITCH.HW + D - 34 + 16;
+        px = xs * 0.88; py = H; pz = 12 + D;
         lx = xs; ly = F.y; lz = F.z * 0.55 - 1.5;
         // aproxima levemente na área
         const near = clamp((Math.abs(F.x) - 30) / 22, 0, 1);

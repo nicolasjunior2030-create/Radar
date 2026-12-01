@@ -16,17 +16,20 @@ export async function loadPlayerAsset(url = 'assets/models/player.glb', onProgre
     if (onProgress && e.total) onProgress(e.loaded / e.total);
   });
   const root = gltf.scene;
-  let skinned = null;
-  root.traverse((o) => { if (o.isSkinnedMesh) skinned = o; });
+  const skinned = [];
+  root.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
   // Converte COLOR_0 (zona codificada no canal R) para um atributo 'zone'
-  const geo = skinned.geometry;
-  const col = geo.getAttribute('color');
-  const zone = new Float32Array(col.count);
-  for (let i = 0; i < col.count; i++) zone[i] = Math.round(col.getX(i) * 15);
-  geo.setAttribute('zone', new THREE.BufferAttribute(zone, 1));
-  geo.deleteAttribute('color');
-  geo.computeBoundingSphere();
-  geo.boundingSphere.radius = 1.6; // poses extremas (mergulho) não somem por frustum culling
+  for (const sm of skinned) {
+    const geo = sm.geometry;
+    const col = geo.getAttribute('color');
+    if (!col) continue;
+    const zone = new Float32Array(col.count);
+    for (let i = 0; i < col.count; i++) zone[i] = Math.round(col.getX(i) * 15);
+    geo.setAttribute('zone', new THREE.BufferAttribute(zone, 1));
+    geo.deleteAttribute('color');
+    geo.computeBoundingSphere();
+    geo.boundingSphere.radius = 1.6; // poses extremas (mergulho) não somem por frustum culling
+  }
   const clips = {};
   for (const c of gltf.animations) {
     // Só rotações + posição dos quadris; nada de escala nem ossos de cabelo
@@ -188,6 +191,11 @@ export class PlayerAvatar {
     this.material = createKitMaterial(look, opts.quality || 'high');
     this.mesh = null;
     this.bones = {};
+    // nível de detalhe: malha leve (LOD) na qualidade baixa
+    const wantLow = (opts.quality || 'high') === 'low';
+    const drop = [];
+    this.model.traverse((o) => { if (o.isSkinnedMesh && (o.name.includes('Low') !== wantLow)) drop.push(o); });
+    if (drop.length < 2) drop.forEach((o) => o.removeFromParent());
     this.model.traverse((o) => {
       if (o.isSkinnedMesh) {
         this.mesh = o;

@@ -48,7 +48,7 @@ export class MainMenu {
     const world = app.world;
     if (career) {
       const c = world.clubs[career.clubId] || career.clubs?.[career.clubId];
-      feat.appendChild(this.card('Modo Carreira', career.clubName || 'Carreira', `Temporada ${career.season} · ${career.managerName || ''}`, () => app.open('career'), c));
+      feat.appendChild(this.card('Modo Carreira', career.clubName || 'Carreira', `Temporada ${career.year} · ${career.managerName || ''}`, () => app.open('career'), c));
     }
     if (pro) feat.appendChild(this.card('Modo Jogador', pro.name, `${pro.clubName || ''} · Geral ${pro.ovr || ''}`, () => app.open('pro'), world.clubs[pro.clubId]));
     if (tour) feat.appendChild(this.card('Campeonato em andamento', tour.name, `${tour.clubName || ''}`, () => app.open('tournaments'), world.clubs[tour.clubId]));

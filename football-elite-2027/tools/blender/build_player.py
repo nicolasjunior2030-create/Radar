@@ -424,6 +424,30 @@ obj.parent = arm_obj
 mod = obj.modifiers.new('Armature', 'ARMATURE')
 mod.object = arm_obj
 
+# --- LOD leve para celulares: cópia decimada (mantém grupos de vértices e zonas)
+low_src = bpy.data.objects.new('PlayerLowSrc', mesh.copy())
+scene.collection.objects.link(low_src)
+dec = low_src.modifiers.new('Dec', 'DECIMATE')
+dec.ratio = 0.32
+dec.use_collapse_triangulate = True
+deps = bpy.context.evaluated_depsgraph_get()
+low_mesh = bpy.data.meshes.new_from_object(low_src.evaluated_get(deps), preserve_all_data_layers=True, depsgraph=deps)
+low_mesh.name = 'PlayerLowMesh'
+bpy.data.objects.remove(low_src, do_unlink=True)
+low = bpy.data.objects.new('PlayerLow', low_mesh)
+scene.collection.objects.link(low)
+for vg in obj.vertex_groups:
+    if vg.name not in low.vertex_groups:
+        low.vertex_groups.new(name=vg.name)
+low.parent = arm_obj
+lm = low.modifiers.new('Armature', 'ARMATURE')
+lm.object = arm_obj
+if low_mesh.color_attributes:
+    low_mesh.color_attributes.active_color = low_mesh.color_attributes[0]
+for p in low_mesh.polygons:
+    p.use_smooth = True
+print('LOD tris~', sum(len(p.vertices) - 2 for p in low_mesh.polygons), 'groups', len(low.vertex_groups))
+
 print('vertices:', len(mesh.vertices), 'faces:', len(mesh.polygons),
       'tris~', sum(len(p.vertices) - 2 for p in mesh.polygons))
 

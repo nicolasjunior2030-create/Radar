@@ -27,7 +27,7 @@ const looks = [
 ];
 const players = [];
 const rotY = +(params.get('ry')||0);
-anims.forEach((a,i)=>{ const p = new PlayerAvatar(looks[i%looks.length]); p.root.position.x = (i-(anims.length-1)/2)*1.4; p.root.rotation.y = rotY; scene.add(p.root);
+anims.forEach((a,i)=>{ const p = new PlayerAvatar(looks[i%looks.length], {quality: params.get('q')||'high'}); p.root.position.x = (i-(anims.length-1)/2)*1.4; p.root.rotation.y = rotY; scene.add(p.root);
   if (['idle','walk','jog','sprint','dribble','jockey','gk_ready'].includes(a)) p.setLocomotion({[a]:1}, {walk:1.6,jog:5,sprint:8.2,dribble:4.6}[a]||0); else p.play(a,{loop:true}); players.push(p); });
 const t = +(params.get('t')||0.3);
 for (let i=0;i<Math.round(t*60);i++) players.forEach(p=>p.update(1/60));

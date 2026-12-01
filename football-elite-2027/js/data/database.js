@@ -123,11 +123,11 @@ export function computeOvr(p) {
 export function playerValue(p) {
   const ageF = p.age < 21 ? 1.6 : p.age < 24 ? 1.35 : p.age < 28 ? 1.15 : p.age < 31 ? 0.9 : p.age < 33 ? 0.55 : 0.3;
   const potF = 1 + Math.max(0, (p.pot || p.ovr) - p.ovr) * 0.03;
-  const v = 1e6 * Math.exp((p.ovr - 60) / 6.2) * ageF * potF;
+  const v = 1e6 * Math.exp((p.ovr - 60) / 7.5) * ageF * potF;
   return Math.round(v / 50000) * 50000;
 }
 
-export function playerWage(p) { return Math.round(playerValue(p) * 0.0016 / 500) * 500 + 2000; }
+export function playerWage(p) { return Math.round(playerValue(p) * 0.0019 / 500) * 500 + 2000; }
 
 const SQUAD_TEMPLATE = ['GK', 'GK', 'CB', 'CB', 'CB', 'LB', 'RB', 'LB', 'CDM', 'CM', 'CM', 'CAM', 'LM', 'RM', 'CDM', 'ST', 'ST', 'LW', 'RW', 'CB', 'CM', 'ST'];
 

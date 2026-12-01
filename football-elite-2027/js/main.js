@@ -72,6 +72,8 @@ async function boot() {
     document.getElementById('boot-msg').textContent = 'Seu navegador não suporta WebGL 2. Atualize o navegador para jogar.';
     throw e;
   }
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); console.warn('WebGL context lost'); app.contextLost = true; });
+  canvas.addEventListener('webglcontextrestored', () => { console.warn('WebGL context restored'); app.contextLost = false; });
   initUI();
   setBoot(0.25, 'Carregando jogadores 3D');
   await loadPlayerAsset('assets/models/player.glb', (p) => setBoot(0.25 + p * 0.5));

@@ -56,7 +56,7 @@ export class MatchScreen {
     this.scene = scene;
     const st = STADIUMS[cfg.stadium?.style ?? 0] || STADIUMS[0];
     this.stadium = new Stadium({
-      style: st.style, time: cfg.time || 'night', quality: q, crowdDensity: s.crowdDensity, shadows: s.shadows,
+      style: st.style, time: cfg.time || 'night', quality: q, crowdDensity: s.crowdDensity, shadows: s.shadows, cutNear: true,
       homeColor: cfg.kits.home.shirt, awayColor: cfg.kits.away.shirt, seat: cfg.stadium?.seat || st.seat, stand: st.stand, accent: st.accent,
     });
     scene.add(this.stadium.group);

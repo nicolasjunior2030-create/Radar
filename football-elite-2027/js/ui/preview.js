@@ -9,8 +9,8 @@ export class PlayerPreview {
     this.app = app;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-    this.camera.position.set(0, 1.15, 4.6);
-    this.camera.lookAt(0, 0.95, 0);
+    this.camera.position.set(0, 1.05, 5.4);
+    this.camera.lookAt(0, 0.92, 0);
     this.scene.add(new THREE.HemisphereLight('#dfe8ff', '#20304a', 1.3));
     const key = new THREE.DirectionalLight('#ffffff', 2.4);
     key.position.set(2, 4, 4);

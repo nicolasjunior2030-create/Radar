@@ -353,6 +353,7 @@ export class Stadium {
       for (let j = 0; j < prof.length - 1; j++) {
         const [d0, h0, type] = prof[j];
         const [d1, h1] = prof[j + 1];
+        if (this.opts.cutNear && a.nz > 0.35 && prof[j + 1][2] === 'roof') continue;
         const segLen = Math.hypot(d1 - d0, h1 - h0);
         const bucket = buckets[type] || buckets.wall;
         const v0 = 0, v1 = type === 'seats' ? segLen / 3.2 : 1;
@@ -399,8 +400,10 @@ export class Stadium {
       const top = prof[prof.length - 1];
       const roofIn = top[0] - 22, roofH = top[1] + 2.5;
       const quads = [];
+      const near = (pt) => this.opts.cutNear && pt.nz > 0.35;
       for (let i = 0; i < N; i++) {
         const a = pts[i], b = pts[(i + 1) % N];
+        if (near(a) || near(b)) continue;
         quads.push([P(a, top[0], top[1]), P(b, top[0], top[1]), P(b, roofIn, roofH), P(a, roofIn, roofH), [0, 0, 1, 1]]);
       }
       const g = toGeo(quads, false);
@@ -410,6 +413,7 @@ export class Stadium {
       const edge = [];
       for (let i = 0; i < N; i++) {
         const a = pts[i], b = pts[(i + 1) % N];
+        if (near(a) || near(b)) continue;
         edge.push([P(a, roofIn, roofH - 0.6), P(b, roofIn, roofH - 0.6), P(b, roofIn, roofH), P(a, roofIn, roofH), [0, 0, 1, 1]]);
       }
       const ecol = this.st.led ? this.opts.accent : '#ffffff';
@@ -668,6 +672,7 @@ export class Stadium {
         const { pts, d, h } = this.roofEdge;
         for (let i = 0; i < pts.length; i += Math.max(1, Math.floor(pts.length / 36))) {
           const p = pts[i];
+          if (this.opts.cutNear && p.nz > 0.35) continue;
           add(p.x + p.nx * d, h, p.z + p.nz * d, 9);
         }
       }
