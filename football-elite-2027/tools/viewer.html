@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Viewer</title>
+<style>body{margin:0;background:#223}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.min.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { loadPlayerAsset, PlayerAvatar } from '../js/render/playerModel.js';
+const params = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({antialias:true});
+r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#2a3348');
+const cam = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.1, 100);
+const dist = +(params.get('d')||9); const cy = +(params.get('cy')||1);
+cam.position.set(0, cy+0.4, dist); cam.lookAt(0, cy, 0);
+scene.add(new THREE.HemisphereLight('#cfe3ff','#3a4a2a',1.2));
+const dl = new THREE.DirectionalLight('#fff', 2.2); dl.position.set(3,6,5); scene.add(dl);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30,30), new THREE.MeshStandardMaterial({color:'#2f6b2a'})); ground.rotation.x=-Math.PI/2; scene.add(ground);
+await loadPlayerAsset('../assets/models/player.glb');
+const anims = (params.get('a')||'idle,jog,sprint,kick,slide').split(',');
+const looks = [
+ {skin:'#e8b996',shirt:'#c8102e',shirt2:'#ffffff',shorts:'#ffffff',socks:'#c8102e',hair:'#2b1d14',hairStyle:0,pattern:1,number:10},
+ {skin:'#7a4628',shirt:'#0b3d91',shirt2:'#ffd200',shorts:'#0b3d91',socks:'#ffd200',hair:'#141010',hairStyle:2,pattern:0,number:9},
+ {skin:'#f3d2b5',shirt:'#111111',shirt2:'#ffffff',shorts:'#111111',socks:'#111111',hair:'#d9b36a',hairStyle:3,pattern:2,number:7},
+ {skin:'#b97d52',shirt:'#1f8a3b',shirt2:'#ffffff',shorts:'#ffffff',socks:'#1f8a3b',hair:'#4a3020',hairStyle:4,pattern:4,number:5},
+ {skin:'#d29a6f',shirt:'#ffcc00',shirt2:'#111111',shorts:'#111',socks:'#ffcc00',hair:'#141010',hairStyle:6,pattern:3,number:1,gloves:'#e8ff3a',longSleeve:true},
+];
+const players = [];
+const rotY = +(params.get('ry')||0);
+anims.forEach((a,i)=>{ const p = new PlayerAvatar(looks[i%looks.length]); p.root.position.x = (i-(anims.length-1)/2)*1.4; p.root.rotation.y = rotY; scene.add(p.root);
+  if (['idle','walk','jog','sprint','dribble','jockey','gk_ready'].includes(a)) p.setLocomotion({[a]:1}, {walk:1.6,jog:5,sprint:8.2,dribble:4.6}[a]||0); else p.play(a,{loop:true}); players.push(p); });
+const t = +(params.get('t')||0.3);
+for (let i=0;i<Math.round(t*60);i++) players.forEach(p=>p.update(1/60));
+r.render(scene, cam);
+window.__ready = true;
+</script></body></html>

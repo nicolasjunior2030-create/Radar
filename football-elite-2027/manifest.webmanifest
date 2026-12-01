@@ -1,0 +1,10 @@
+{
+  "name": "FOOTBALL ELITE 2027",
+  "short_name": "FE 2027",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

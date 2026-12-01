@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Stadium test</title>
+<style>body{margin:0;background:#000}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.min.js"}}</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { Stadium, } from '../js/render/stadium.js';
+import { loadPlayerAsset, PlayerAvatar } from '../js/render/playerModel.js';
+import { BallModel } from '../js/render/ballModel.js';
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({canvas: document.getElementById('c'), antialias:true});
+r.setSize(innerWidth, innerHeight, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+const st = new Stadium({ style: q.get('style')||'bowl', time: q.get('time')||'night', quality: q.get('q')||'high' });
+scene.add(st.group);
+await loadPlayerAsset('../assets/models/player.glb');
+for (let i=0;i<6;i++){ const p = new PlayerAvatar({skin:'#d29a6f',shirt:i<3?'#c8102e':'#0b4fa8',shirt2:'#fff',shorts:'#fff',socks:'#c8102e',hair:'#222',hairStyle:i,number:i+2,pattern:i%3},{shadows:true}); p.root.position.set(-10+i*4,0,-5+i); p.setLocomotion({jog:1},5); scene.add(p.root); for(let k=0;k<20;k++)p.update(1/30); }
+const ball = new BallModel(0); scene.add(ball.group); ball.sync(new THREE.Vector3(0,0.11,0), new THREE.Vector3(), 0);
+const cam = new THREE.PerspectiveCamera(+(q.get('fov')||30), innerWidth/innerHeight, 0.5, 1500);
+const cp = (q.get('cam')||'0,26,62').split(',').map(Number); cam.position.set(...cp);
+const lt = (q.get('look')||'0,0,0').split(',').map(Number); cam.lookAt(...lt);
+st.update(0.5);
+r.render(scene, cam);
+const info = r.info.render; window.__info = {calls: info.calls, tris: info.triangles, crowd: st.crowdCount};
+console.log(JSON.stringify(window.__info));
+window.__ready = true;
+</script></body></html>
