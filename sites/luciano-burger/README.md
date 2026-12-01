@@ -17,12 +17,12 @@ Tudo fica em **`src/config/site.ts`**:
 
 | Campo | Situação | O que acontece enquanto vazio |
 |---|---|---|
-| `whatsappNumber` | **não fornecido** | botões de WhatsApp avisam que o envio estará disponível em breve; “Finalizar pelo WhatsApp” fica desabilitado |
+| `whatsappNumber` | ✅ configurado: (84) 99919-0459 | — |
 | `instagram` | não fornecido | ícones/links ocultos |
 | `address` | não fornecido | item oculto na seção Contato |
 | `hours` | não fornecido | item oculto na seção Contato |
 
-Formato do WhatsApp: só dígitos com país + DDD, ex. `55` + `DDD` + número.
+Formato do WhatsApp: só dígitos com país + DDD (`5584999190459`); `whatsappDisplay` é como o número aparece escrito.
 
 **Preços:** só foram informados os da Batata Frita (P R$ 13 / M R$ 17 / G R$ 20) e do Filé com Fritas (Opção 1 R$ 37 / Opção 2 R$ 47). Os demais aparecem como “Consultar valor”. No carrinho o total soma apenas os valores conhecidos e avisa quantos itens têm valor a confirmar; a mensagem do WhatsApp diz o mesmo. Para cadastrar preços, edite `price` em `src/data/menu.ts` (ou no Supabase). Os detalhes das “Opção 1/2” do Filé com Fritas também precisam ser confirmados.
 
@@ -45,13 +45,13 @@ A partir daí, preço, disponibilidade (`available`), destaque (`featured`), ord
 
 Se mudar `src/data/menu.ts`, gere o seed de novo com `npm run seed:sql`.
 
-## Imagens
+## Visual e imagens
 
-O site **não usa fotos de terceiros**. Hambúrgueres, sanduíches e filés são ilustrados automaticamente a partir dos ingredientes oficiais de cada item (`src/components/BurgerStack.tsx`). Por exemplo, o X-Tudo aparece com todas as camadas e o X-Burguer só com as dele. Bebidas e porções usam ilustrações próprias (`src/components/ProductArt.tsx`).
+Visual de cardápio de restaurante: preto, creme e mostarda, com a tipografia Archivo (condensada nos títulos) **hospedada no próprio site**, sem depender do Google Fonts. O site **não usa fotos de terceiros nem ilustrações genéricas**.
 
-Quando houver **fotos reais dos lanches da Luciano Burger**, coloque-as em `public/images/` e preencha o campo `image` do produto em `src/data/menu.ts` (ex.: `image: 'images/x-bacon.webp'`) ou a coluna `image_url` no Supabase. A foto substitui a ilustração automaticamente.
+Quando houver **fotos reais dos lanches da Luciano Burger**, coloque-as em `public/images/` e preencha `image` no produto (`src/data/menu.ts`, ex.: `image: 'images/x-bacon.webp'`) ou `image_url` no Supabase. A foto passa a aparecer na linha do cardápio e na janela do produto.
 
-O logotipo é tipográfico (`src/components/Logo.tsx`); troque pelo oficial se houver.
+O logotipo é tipográfico (`src/components/Wordmark.tsx`); troque pelo oficial se houver.
 
 ## Estrutura
 
@@ -62,7 +62,7 @@ src/
   context/CartContext.tsx carrinho (salvo no navegador)
   hooks/useMenu.ts        carrega do Supabase ou usa o local
   lib/whatsapp.ts         monta a mensagem do pedido
-  components/             Header, Hero, Highlights, Anatomy, MenuSection, ProductCard,
-                          ProductModal, CartDrawer, About, Contact, Footer...
+  components/             Header, Hero, MenuSection, MenuItem, ProductModal,
+                          CartDrawer, About, Contact, Footer...
 supabase/schema.sql, seed.sql
 ```

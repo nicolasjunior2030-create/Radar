@@ -10,10 +10,11 @@ export const SITE = {
 
   /**
    * WhatsApp oficial que recebe os pedidos.
-   * ⚠️ AINDA NÃO CONFIGURADO. Formato: código do país + DDD + número, só dígitos.
-   * Exemplo de formato (fictício): '5511999999999'
+   * Formato: código do país (55) + DDD + número, só dígitos.
    */
-  whatsappNumber: '',
+  whatsappNumber: '5584999190459',
+  /** Como o número aparece escrito no site. */
+  whatsappDisplay: '(84) 99919-0459',
 
   /** Usuário do Instagram sem @ (ex.: 'lucianoburger'). Vazio = oculto. */
   instagram: '',
