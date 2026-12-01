@@ -264,7 +264,7 @@ export class HumanControl {
       else if (r.type === 'freekick' || r.type === 'penalty') { this.aim.z = 0; this.aim.y = 0.5; }
     }
     const move = (sp) => { this.aim.x += mv.x * sp * dt; this.aim.z += mv.z * sp * dt; };
-    if (marker) marker.visible = false;
+    if (marker) { marker.visible = false; marker.rotation.set(0, 0, 0); marker.scale.setScalar(1); }
     switch (r.type) {
       case 'kickoff':
         this.prompt = 'Passe (J / A) para dar a saída';
@@ -301,7 +301,7 @@ export class HumanControl {
           this.aim.z = clamp(this.aim.z + mv.z * 2.2 * dt * (r.type === 'penalty' ? 1.3 : 1), -1, 1);
           const up = this.input.move().y;
           this.aim.y = clamp(this.aim.y + up * 0.9 * dt, 0, 1);
-          if (marker) { marker.visible = true; marker.position.set(gx - dir * 0.05, 0.25 + this.aim.y * 1.9, this.aim.z * (PITCH.GOAL_HW - 0.45)); marker.rotation.set(0, 0, 0); }
+          if (marker) { marker.visible = true; marker.position.set(gx - dir * 0.05, 0.25 + this.aim.y * 1.9, this.aim.z * (PITCH.GOAL_HW - 0.45)); marker.rotation.set(0, 0, Math.PI / 2); marker.scale.setScalar(0.55); }
           this.prompt = r.type === 'penalty' ? 'Pênalti: mire com a direção e segure Chute (K / B) para a força' : 'Falta: mire, segure Chute (K) ou Colocado (O) · Passe (J)';
           for (const k of ['shoot', 'finesse', 'power']) if (inp.pressed(k) && !this.charge) this.charge = { kind: k, t: 0 };
           if (this.charge) {
