@@ -47,7 +47,9 @@ Se mudar `src/data/menu.ts`, gere o seed de novo com `npm run seed:sql`.
 
 ## Imagens
 
-`public/images/` contém recortes das imagens de referência enviadas, **sem as marcas de terceiros** (bandeirinha “Black Star Burger” removida). Elas vêm de peças de outras marcas e têm resolução limitada: **substitua por fotos próprias da Luciano Burger antes de publicar** — basta trocar os arquivos (mesmo nome) ou mudar o campo `image` / `image_url` de cada produto. Itens sem foto usam ilustrações vetoriais (`src/components/ProductArt.tsx`).
+O site **não usa fotos de terceiros**. Hambúrgueres, sanduíches e filés são ilustrados automaticamente a partir dos ingredientes oficiais de cada item (`src/components/BurgerStack.tsx`). Por exemplo, o X-Tudo aparece com todas as camadas e o X-Burguer só com as dele. Bebidas e porções usam ilustrações próprias (`src/components/ProductArt.tsx`).
+
+Quando houver **fotos reais dos lanches da Luciano Burger**, coloque-as em `public/images/` e preencha o campo `image` do produto em `src/data/menu.ts` (ex.: `image: 'images/x-bacon.webp'`) ou a coluna `image_url` no Supabase. A foto substitui a ilustração automaticamente.
 
 O logotipo é tipográfico (`src/components/Logo.tsx`); troque pelo oficial se houver.
 
