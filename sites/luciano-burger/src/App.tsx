@@ -27,7 +27,7 @@ export default function App() {
   const onSelect = useCallback(
     (p: Product) => {
       if (needsModal(p)) return setSelected(p);
-      add({ productId: p.id, name: p.name, unitPrice: p.price, extras: [], note: '', qty: 1, image: p.image, art: p.art });
+      add({ productId: p.id, name: p.name, unitPrice: p.price, extras: [], note: '', qty: 1, image: p.image, art: p.art, description: p.description });
       toast(`${p.name} adicionado ao carrinho`);
     },
     [add],

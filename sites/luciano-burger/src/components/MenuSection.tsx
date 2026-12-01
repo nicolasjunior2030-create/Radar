@@ -132,7 +132,7 @@ export function MenuSection({ products, onSelect }: { products: Product[]; onSel
             )}
           </div>
         ))}
-        <p className="mt-10 text-center text-xs text-zinc-500">Imagens meramente ilustrativas. Itens marcados como “Consultar valor” têm o preço confirmado no atendimento pelo WhatsApp.</p>
+        <p className="mt-10 text-center text-xs text-zinc-500">Ilustrações representativas, montadas com os ingredientes de cada item. Itens marcados como “Consultar valor” têm o preço confirmado no atendimento pelo WhatsApp.</p>
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 import { ArrowRight, Instagram, MessageCircle, Plus, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { SITE } from '../config/site.ts';
-import { asset } from '../lib/assets.ts';
+import { BurgerStack, layersFromDescription } from './BurgerStack.tsx';
 import type { Product } from '../types.ts';
 import { openWhatsappGreeting } from './whatsappActions.ts';
 
@@ -9,7 +9,7 @@ const SLIDE_IDS = ['x-gourmet', 'x-tudo', 'x-bacon'];
 
 export function Hero({ products, onSelect }: { products: Product[]; onSelect: (p: Product) => void }) {
   const slides = useMemo(
-    () => SLIDE_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is Product => !!p && !!p.image),
+    () => SLIDE_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is Product => !!p),
     [products],
   );
   const [i, setI] = useState(0);
@@ -29,7 +29,7 @@ export function Hero({ products, onSelect }: { products: Product[]; onSelect: (p
       {/* Fundo: linhas-guia, faixa diagonal e brilho quente */}
       <div className="guides absolute inset-0 -z-10" />
       <div className="absolute inset-y-0 right-0 -z-10 hidden w-[55%] bg-ink-900 [clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)] lg:block" />
-      <div className="absolute -z-10 left-1/2 top-[38%] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-flame-500/25 blur-[120px] lg:left-[68%]" />
+      <div className="absolute -z-10 left-1/2 top-[30%] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-flame-500/25 blur-[120px] lg:left-[68%]" />
       <div className="absolute -z-10 bottom-0 left-0 h-72 w-72 rounded-full bg-ember-500/15 blur-[100px]" />
 
       {/* Trilho lateral (desktop) */}
@@ -87,7 +87,7 @@ export function Hero({ products, onSelect }: { products: Product[]; onSelect: (p
                     aria-current={idx === i}
                     className={`relative h-14 w-16 overflow-hidden rounded-xl border transition ${idx === i ? 'border-flame-500 bg-ink-800' : 'border-transparent opacity-50 hover:opacity-90'}`}
                   >
-                    <img src={asset(s.image)} alt="" className="h-full w-full object-cover" />
+                    <BurgerStack layers={layersFromDescription(s.description)} glow={false} className="h-full w-full p-1" />
                     {idx === i && <span key={`bar-${i}`} className="absolute bottom-0 left-0 h-0.5 bg-flame-500" style={{ animation: paused ? 'none' : 'bar 6.5s linear both', width: paused ? '100%' : undefined }} />}
                   </button>
                 ))}
@@ -105,14 +105,13 @@ export function Hero({ products, onSelect }: { products: Product[]; onSelect: (p
             <div className="absolute inset-[9%] rounded-full border-[3px] border-gold-400/90 shadow-[0_0_60px_-10px_rgba(240,181,69,.55)]" />
             <div className="absolute inset-[4%] animate-spinSlow rounded-full border border-dashed border-white/10" />
             {slides.map((s, idx) => (
-              <img
+              <div
                 key={s.id}
-                src={asset(s.image)}
-                alt={idx === i ? s.name : ''}
-                fetchPriority={idx === 0 ? 'high' : 'auto'}
-                className={`hero-fade absolute inset-0 h-full w-full object-contain transition-all duration-700 ${idx === i ? 'scale-100 opacity-100' : 'scale-90 opacity-0'}`}
-                style={{ objectFit: idx === 0 ? 'cover' : 'contain' }}
-              />
+                aria-hidden={idx !== i}
+                className={`absolute inset-[11%] flex items-center justify-center transition-all duration-700 ${idx === i ? 'scale-100 opacity-100' : 'scale-90 opacity-0'}`}
+              >
+                <BurgerStack layers={layersFromDescription(s.description)} gap={3} title={idx === i ? `Ilustração do ${s.name}` : undefined} className="h-full w-full animate-floaty drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]" />
+              </div>
             ))}
           </div>
           {current && (

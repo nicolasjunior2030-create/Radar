@@ -39,7 +39,7 @@ export function ProductModal({ product, extras, onClose }: { product: Product | 
   const toggle = (name: string) => setChosen((c) => (c.includes(name) ? c.filter((x) => x !== name) : [...c, name]));
 
   const confirm = () => {
-    add({ productId: product.id, name: product.name, option: opt?.label, unitPrice, extras: chosen, note, qty, image: product.image, art: product.art });
+    add({ productId: product.id, name: product.name, option: opt?.label, unitPrice, extras: chosen, note, qty, image: product.image, art: product.art, description: product.description });
     toast(`${qty}x ${product.name}${opt ? ` (${opt.label})` : ''} adicionado ao carrinho`);
     onClose();
   };
@@ -54,7 +54,7 @@ export function ProductModal({ product, extras, onClose }: { product: Product | 
 
         <div className="overflow-y-auto overscroll-contain">
           <div className="relative aspect-[16/9] bg-[radial-gradient(circle_at_50%_60%,#3a200f_0%,#111113_70%)] sm:aspect-[2/1]">
-            <ProductMedia product={product} className="object-contain" />
+            <ProductMedia product={product} />
           </div>
           <div className="p-5 sm:p-7">
             <h3 id="modal-title" className="font-display text-4xl tracking-wide text-white">{product.name}</h3>

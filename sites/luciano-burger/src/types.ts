@@ -43,4 +43,5 @@ export interface CartLine {
   qty: number;
   image?: string;
   art: ArtKind;
+  description?: string;
 }

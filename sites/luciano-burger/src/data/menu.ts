@@ -4,7 +4,8 @@ import type { Category, Product } from '../types.ts';
  * Cardápio oficial da Luciano Burger.
  * Fonte local usada quando o Supabase não está configurado (e base para o seed do banco).
  * Ingredientes exatamente como fornecidos. `price: null` = "Consultar valor".
- * Imagens: caminhos relativos a /public. As fotos atuais são ilustrativas.
+ * Fotos: preencha `image` (ex.: 'images/x-bacon.webp' em /public) quando houver fotos reais.
+ * Sem foto, o lanche é ilustrado automaticamente a partir dos ingredientes.
  */
 
 export const CATEGORIES: Category[] = [
@@ -16,42 +17,31 @@ export const CATEGORIES: Category[] = [
   { id: 'adicionais', label: 'Adicionais', short: 'Adicionais' },
 ];
 
-const IMG = {
-  hero: 'images/hero.webp',
-  s1: 'images/slider1.webp',
-  s2: 'images/slider2.webp',
-  s3: 'images/slider3.webp',
-  s4: 'images/slider4.webp',
-};
 
-const burger = (
-  id: string,
-  name: string,
-  description: string,
-  image: string,
-  featured = false,
-): Product => ({ id, name, description, category: 'hamburgueres', price: null, image, art: 'burger', available: true, featured });
+const burger = (id: string, name: string, description: string, featured = false): Product => ({
+  id, name, description, category: 'hamburgueres', price: null, art: 'burger', available: true, featured,
+});
 
 export const PRODUCTS: Product[] = [
   // ---------------- HAMBÚRGUERES ----------------
-  burger('x-gourmet', 'X-Gourmet', 'Hambúrguer caseiro duplo, queijo cheddar, bacon em fatias, cebola caramelizada no molho barbecue e tomate.', IMG.hero, true),
-  burger('x-tudo', 'X-Tudo', 'Hambúrguer, frango desfiado, catupiry, salsicha, queijo, presunto, ovo, bacon, milho, ervilha e tomate.', IMG.s3, true),
-  burger('x-bacon', 'X-Bacon', 'Hambúrguer, bacon, queijo, presunto e tomate.', IMG.s1, true),
-  burger('x-burguer', 'X-Burguer', 'Hambúrguer, queijo, presunto e tomate.', IMG.s2),
-  burger('x-calabresa', 'X-Calabresa', 'Hambúrguer, calabresa, ovo, queijo, presunto, milho, ervilha e tomate.', IMG.s2, true),
-  burger('fran-bacon', 'Fran Bacon', 'Hambúrguer, frango desfiado, bacon, queijo, presunto e tomate.', IMG.s1),
-  burger('bauru-especial', 'Bauru Especial', 'Hambúrguer, ovo, queijo, presunto, milho, ervilha e tomate.', IMG.s2),
-  burger('eggs-burger', 'Eggs Burger', 'Hambúrguer, ovo, queijo, presunto e tomate.', IMG.s4),
-  burger('hamburguer-especial', 'Hambúrguer Especial', 'Hambúrguer, ovo, salsicha, queijo, presunto, milho, ervilha e tomate.', IMG.s1),
-  burger('hamburguer-simples', 'Hambúrguer Simples', 'Hambúrguer, ovo e tomate.', IMG.s2),
+  burger('x-gourmet', 'X-Gourmet', 'Hambúrguer caseiro duplo, queijo cheddar, bacon em fatias, cebola caramelizada no molho barbecue e tomate.', true),
+  burger('x-tudo', 'X-Tudo', 'Hambúrguer, frango desfiado, catupiry, salsicha, queijo, presunto, ovo, bacon, milho, ervilha e tomate.', true),
+  burger('x-bacon', 'X-Bacon', 'Hambúrguer, bacon, queijo, presunto e tomate.', true),
+  burger('x-burguer', 'X-Burguer', 'Hambúrguer, queijo, presunto e tomate.'),
+  burger('x-calabresa', 'X-Calabresa', 'Hambúrguer, calabresa, ovo, queijo, presunto, milho, ervilha e tomate.', true),
+  burger('fran-bacon', 'Fran Bacon', 'Hambúrguer, frango desfiado, bacon, queijo, presunto e tomate.'),
+  burger('bauru-especial', 'Bauru Especial', 'Hambúrguer, ovo, queijo, presunto, milho, ervilha e tomate.'),
+  burger('eggs-burger', 'Eggs Burger', 'Hambúrguer, ovo, queijo, presunto e tomate.'),
+  burger('hamburguer-especial', 'Hambúrguer Especial', 'Hambúrguer, ovo, salsicha, queijo, presunto, milho, ervilha e tomate.'),
+  burger('hamburguer-simples', 'Hambúrguer Simples', 'Hambúrguer, ovo e tomate.'),
 
   // ---------------- SANDUÍCHES ESPECIAIS ----------------
   { id: 'x-especial', name: 'X-Especial', description: 'Filé mignon, frango desfiado, salsicha, queijo, presunto, ovo, bacon, milho, ervilha e tomate.', category: 'especiais', price: null, art: 'sandwich', available: true },
   { id: 'x-frango', name: 'X-Frango', description: 'Frango desfiado, catupiry, milho, ervilha e tomate.', category: 'especiais', price: null, art: 'sandwich', available: true },
   { id: 'x-dog', name: 'X-Dog', description: '2 salsichas, queijo, presunto e tomate.', category: 'especiais', price: null, art: 'sandwich', available: true },
-  { id: 'lanche-bem', name: 'Lanche Bem', description: 'Hambúrguer, ovo, salsicha, bacon, queijo, presunto e tomate.', category: 'especiais', price: null, image: IMG.s3, art: 'burger', available: true },
-  { id: 'sandubao', name: 'Sandubão', description: 'Hambúrguer, ovo, bacon, queijo, presunto, milho, ervilha e tomate.', category: 'especiais', price: null, image: IMG.s1, art: 'burger', available: true },
-  { id: 'nordestino-caseiro', name: 'Nordestino Caseiro', description: 'Hambúrguer caseiro, queijo de coalho acebolado e tomate.', category: 'especiais', price: null, image: IMG.s4, art: 'burger', available: true, featured: true },
+  { id: 'lanche-bem', name: 'Lanche Bem', description: 'Hambúrguer, ovo, salsicha, bacon, queijo, presunto e tomate.', category: 'especiais', price: null, art: 'burger', available: true },
+  { id: 'sandubao', name: 'Sandubão', description: 'Hambúrguer, ovo, bacon, queijo, presunto, milho, ervilha e tomate.', category: 'especiais', price: null, art: 'burger', available: true },
+  { id: 'nordestino-caseiro', name: 'Nordestino Caseiro', description: 'Hambúrguer caseiro, queijo de coalho acebolado e tomate.', category: 'especiais', price: null, art: 'burger', available: true, featured: true },
   { id: 'nordestino-de-sol', name: 'Nordestino de Sol', description: 'Isca de carne de sol, queijo coalho acebolado e tomate.', category: 'especiais', price: null, art: 'steak', available: true },
   { id: 'misto-quente', name: 'Misto Quente', description: '2 queijos e 2 presuntos.', category: 'especiais', price: null, art: 'toast', available: true },
   { id: 'torrada', name: 'Torrada', description: '4 queijos.', category: 'especiais', price: null, art: 'toast', available: true },
