@@ -934,7 +934,8 @@ export class Match {
       gk.setIntent(0, 0, 0);
       gk.pos.x = r.team.dir * (PITCH.HL - 0.3);
     }
-    if (r.team.human && !this.autoTake) return; // humano decide (control.js)
+    // humano decide (control.js); se ficar inativo, a cobrança sai automaticamente
+    if (r.team.human && !this.autoTake && this.stateT < (r.type === 'penalty' ? 20 : 12)) return;
     const wait = r.type === 'penalty' ? 2.2 : r.type === 'corner' ? 2.0 : r.type === 'freekick' ? 1.8 : 1.2;
     if (this.stateT > wait) this.aiTakeSetPiece(r);
   }
@@ -1216,7 +1217,7 @@ export class Match {
       r.taker.setIntent(0, 0, 0);
       gk.setIntent(0, 0, 0);
       gk.pos.x = PITCH.HL - 0.3;
-      if (!r.team.human || this.autoTake) {
+      if (!r.team.human || this.autoTake || this.stateT > 20) {
         if (this.stateT > 2.0 && !r.taker.busy) this.aiTakeSetPiece(r);
       }
       this.shotT = 0;
