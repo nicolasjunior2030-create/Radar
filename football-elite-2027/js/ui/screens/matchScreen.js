@@ -142,9 +142,11 @@ export class MatchScreen {
       this.exAudioT = (this.exAudioT || 0) + dt;
       if (this.exAudioT > 0.5) { this.exAudioT = 0; audio.setExcitement(ex); }
       if (this.touch) {
-        const c = this.control?.team?.controlled;
+        // ataque quando o time tem a bola (ou foi o último a tocar nela); defesa quando o adversário tem
+        const ct = this.control?.team;
         const o = m.ball.owner || m.ball.holder;
-        this.touch.setContext(!o ? true : o.team === this.control?.team);
+        const atk = o ? o.team === ct : (m.lastTouchTeam ? m.lastTouchTeam === ct : true);
+        this.touch.setContext(atk);
       }
     }
     this.stadium.update(this.paused ? 0 : dt);

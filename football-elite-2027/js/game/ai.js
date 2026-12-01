@@ -72,6 +72,9 @@ export class TeamAI {
     let chaser = null, presser = null, cover = null;
     if (inPlay && !owner) {
       chaser = this.bestInterceptor(players.filter((p) => !p.isGK));
+      // passe em andamento para um companheiro: é ele quem vai buscar a bola
+      const pt = m.passTarget;
+      if (pt && pt.to && pt.to.team === this.t && !pt.to.sentOff && m.time - pt.time < 3.5) chaser = pt.to;
       if (chaser && chaser.controlled) chaser = null;
     } else if (inPlay && owner && owner.team !== this.t) {
       const fx = owner.pos.x + owner.vel.x * 0.7, fz = owner.pos.z + owner.vel.z * 0.7;

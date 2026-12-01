@@ -1,7 +1,7 @@
 // Entrada unificada: teclado, controle (Gamepad API) e controles virtuais de toque.
 import { getSettings } from './settings.js';
 
-const ACTIONS = ['sprint', 'pass', 'shoot', 'through', 'lob', 'switch', 'skill', 'finesse', 'power', 'pause', 'camera'];
+const ACTIONS = ['sprint', 'pass', 'shoot', 'through', 'lob', 'switch', 'skill', 'finesse', 'power', 'pause', 'camera', 'tackle', 'slide'];
 
 // Mapeamento "standard" do Gamepad API
 const PAD = { pass: [0], shoot: [1], lob: [2], through: [3], switch: [4], finesse: [5], power: [6], sprint: [7], camera: [8], pause: [9], skill: [10, 11] };
@@ -13,7 +13,7 @@ class InputManager {
     this.prev = {};
     this.holdStart = {};
     this.lastHold = {};
-    this.touch = { move: { x: 0, y: 0 }, buttons: {}, active: false };
+    this.touch = { move: { x: 0, y: 0 }, buttons: {}, latch: {}, active: false };
     this.pad = null;
     this.padMove = { x: 0, y: 0 };
     this.padRight = { x: 0, y: 0 };
@@ -50,6 +50,7 @@ class InputManager {
 
   keyDown(action) {
     const codes = getSettings().keys[action] || [];
+    if (!codes.length) return false;
     for (const c of codes) if (this.keys.has(c)) return true;
     return false;
   }
@@ -82,7 +83,8 @@ class InputManager {
     const now = performance.now();
     for (const a of ACTIONS) {
       this.prev[a] = this.down[a] || false;
-      let d = this.keyDown(a) || !!this.touch.buttons[a];
+      // 'latch': um toque rápido (mais curto que um quadro) ainda conta como apertado
+      let d = this.keyDown(a) || !!this.touch.buttons[a] || !!this.touch.latch[a];
       if (this.pad) {
         for (const bi of PAD[a] || []) {
           const bt = this.pad.buttons[bi];
@@ -94,6 +96,7 @@ class InputManager {
       if (d && !this.prev[a]) this.holdStart[a] = now;
       if (!d && this.prev[a]) this.lastHold[a] = (now - (this.holdStart[a] || now)) / 1000;
     }
+    this.touch.latch = {};
     // navegação de menus por controle
     if (this.pad) {
       const b = this.pad.buttons;
@@ -145,6 +148,7 @@ class InputManager {
   clear() {
     this.keys.clear();
     this.touch.buttons = {};
+    this.touch.latch = {};
     this.touch.move.x = this.touch.move.y = 0;
     for (const a of ACTIONS) { this.down[a] = false; this.prev[a] = false; }
   }

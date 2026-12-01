@@ -16,6 +16,104 @@ export class HumanControl {
     this.switchCd = 0;
     this.aim = { x: 0, z: 0, y: 0.5, active: false };
     this.prompt = '';
+    // mira do analógico (passes): ângulo no mundo, intensidade e instante do último uso
+    this.aimAng = null;
+    this.aimMag = 0;
+    this.aimT = -9;
+    this.aimHeld = false;
+    this.preview = null;        // companheiro que receberá o passe se apertar agora
+    this.lungeUntil = 0;
+  }
+
+  /** Atualiza a mira com o analógico; continua valendo por um instante após soltar. */
+  updateAim(mv) {
+    const now = this.m.time;
+    if (mv.mag > 0.22) { this.aimAng = Math.atan2(mv.z, mv.x); this.aimMag = mv.mag; this.aimT = now; }
+    this.aimHeld = this.aimAng != null && (mv.mag > 0.22 || now - this.aimT < 0.3);
+  }
+
+  /** Direção da mira: o analógico; sem analógico, para onde o jogador está virado. */
+  aimAngle(p) { return this.aimHeld ? this.aimAng : p.ang; }
+
+  /**
+   * Companheiro dentro do cone da mira. Prioriza o mais alinhado com a direção;
+   * a distância só desempata. Nunca escolhe alguém fora da mira (retorna null).
+   */
+  aimTarget(p, ang, type = 'ground') {
+    const half = { ground: 0.5, through: 0.62, lob: 0.44, cross: 0.6 }[type] ?? 0.5;
+    const maxD = type === 'ground' ? 50 : type === 'through' ? 58 : 72;
+    let best = null, bv = -1e9;
+    for (const q of this.team.players) {
+      if (q === p || q.sentOff) continue;
+      if (q.isGK && type !== 'ground') continue;
+      // posição prevista: o companheiro se move enquanto a bola viaja
+      const qx = q.pos.x + q.vel.x * 0.35, qz = q.pos.z + q.vel.z * 0.35;
+      const dx = qx - p.pos.x, dz = qz - p.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 2.5 || d > maxD) continue;
+      const da = Math.min(Math.abs(angleDiff(ang, Math.atan2(dz, dx))), Math.abs(angleDiff(ang, Math.atan2(q.pos.z - p.pos.z, q.pos.x - p.pos.x))));
+      const tol = half + Math.atan2(1.0, d); // de perto o corpo do receptor alarga um pouco o cone
+      if (da > tol) continue;
+      let v = -da * 10 - d * (type === 'ground' ? 0.014 : 0.006);
+      if (q.isGK) v -= 2;
+      v += this.team.ai.laneSafety(p, qx, qz, d) * 0.5;
+      if (v > bv) { bv = v; best = q; }
+    }
+    return best;
+  }
+
+  /** Ponto para um passe livre na direção da mira (dentro do campo). */
+  freeTarget(p, ang, dist) {
+    return {
+      x: clamp(p.pos.x + Math.cos(ang) * dist, -PITCH.HL + 0.8, PITCH.HL - 0.8),
+      z: clamp(p.pos.z + Math.sin(ang) * dist, -PITCH.HW + 0.8, PITCH.HW - 0.8),
+    };
+  }
+
+  /** Executa passe curto / lançamento / passe longo na direção da mira. */
+  aimedPass(p, type, ang) {
+    const m = this.m;
+    const pw = this.aimHeld ? this.aimMag : 0.6;
+    if (type === 'ground') {
+      const t = this.aimTarget(p, ang, 'ground');
+      if (t) A.pass(m, p, t, 'ground', { errMul: 0.45 });
+      else A.pass(m, p, null, 'ground', { target: this.freeTarget(p, ang, 12 + pw * 8), errMul: 0.45, vEnd: 4 });
+      return t;
+    }
+    if (type === 'through') {
+      const t = this.aimTarget(p, ang, 'through');
+      if (t) {
+        // espaço à frente do receptor: mistura mira, sentido do ataque e a corrida dele
+        let fx = Math.cos(ang) * 0.7 + p.team.dir * 0.3, fz = Math.sin(ang) * 0.7;
+        const sp = Math.hypot(t.vel.x, t.vel.z);
+        if (sp > 2) { fx += (t.vel.x / sp) * 0.4; fz += (t.vel.z / sp) * 0.4; }
+        const n = Math.hypot(fx, fz) || 1, lead = 5.5 + pw * 3.5;
+        const target = {
+          x: clamp(t.pos.x + t.vel.x * 0.5 + (fx / n) * lead, -PITCH.HL + 1, PITCH.HL - 1),
+          z: clamp(t.pos.z + t.vel.z * 0.5 + (fz / n) * lead, -PITCH.HW + 1, PITCH.HW - 1),
+        };
+        A.pass(m, p, t, 'through', { target, errMul: 0.5, vEnd: 3 });
+      } else A.pass(m, p, null, 'through', { target: this.freeTarget(p, ang, 20 + pw * 6), errMul: 0.5, vEnd: 3 });
+      return t;
+    }
+    // passe longo / cruzamento pelo alto
+    const crossZone = p.team.ai.tx(p.pos.x) > 0.7 && Math.abs(p.pos.z) > 13;
+    if (crossZone) {
+      const t = this.aimTarget(p, ang, 'cross');
+      const gx = p.team.dir * PITCH.HL;
+      let target;
+      if (t && p.team.ai.tx(t.pos.x) > 0.78) target = { x: t.pos.x + t.vel.x * 0.8, z: t.pos.z + t.vel.z * 0.8 };
+      else {
+        const dBox = Math.hypot(gx - p.team.dir * 9 - p.pos.x, p.pos.z);
+        target = this.freeTarget(p, ang, clamp(dBox, 10, 32));
+      }
+      A.pass(m, p, t, 'cross', { target, errMul: 0.6 });
+      return t;
+    }
+    const t = this.aimTarget(p, ang, 'lob');
+    if (t) A.pass(m, p, t, 'lob', { errMul: 0.5 });
+    else A.pass(m, p, null, 'lob', { target: this.freeTarget(p, ang, 24 + pw * 10), errMul: 0.5 });
+    return t;
   }
 
   /** Vetor de movimento no mundo a partir do analógico e da câmera. */
@@ -40,14 +138,16 @@ export class HumanControl {
     if (!p || p.sentOff) { p = m.closestTo(team, m.ball.pos.x, m.ball.pos.z); m.setControlled(team, p); }
     if (!p) return;
     const mv = this.worldMove();
+    this.updateAim(mv);
     // troca de jogador
     if (inp.pressed('switch') && !m.pro && this.switchCd <= 0) { this.doSwitch(p, mv); p = team.controlled; }
     this.autoSwitch(p);
     p = team.controlled;
     // goleiro com a bola nas mãos: só distribuição
     if (m.ball.holder === p) {
-      if (inp.pressed('pass')) { const t = this.pickTarget(p, mv, 'ground'); if (t) m.gkThrow(p, t); }
-      else if (inp.pressed('lob') || inp.pressed('shoot')) { const t = this.pickTarget(p, mv, 'lob'); m.gkKick(p, t); }
+      const ang = this.aimAngle(p);
+      if (inp.pressed('pass')) { const t = this.aimTarget(p, ang, 'ground') || this.pickTarget(p, mv, 'ground'); if (t) m.gkThrow(p, t); }
+      else if (inp.pressed('lob') || inp.pressed('shoot') || inp.pressed('through')) { const t = this.aimTarget(p, ang, 'lob') || this.pickTarget(p, mv, 'lob'); m.gkKick(p, t); }
       p.setIntent(0, 0, 0);
       return;
     }
@@ -58,6 +158,22 @@ export class HumanControl {
       p.intent.face = null;
       p.intent.jockey = false;
     }
+    // recepção assistida: quem vai receber o passe vai ao encontro da bola
+    const pt = m.passTarget;
+    if (pt && pt.to === p && pt.from && pt.from.team === this.team && !m.ball.owner && !m.ball.holder && m.time - pt.time < 3.5 && !p.busy) {
+      const ip = this.team.ai.intercepts && this.team.ai.intercepts.get(p);
+      if (ip) {
+        let tx = ip.x - p.pos.x, tz = ip.z - p.pos.z;
+        const d = Math.hypot(tx, tz);
+        if (d > 0.01) { tx /= d; tz /= d; }
+        const w = 0.3 * mv.mag; // o analógico ainda influencia um pouco
+        const urg = d > 0.35 ? Math.min(1, 0.4 + d / 6) : 0;
+        p.setIntent(tx * (1 - w) + mv.x * w, tz * (1 - w) + mv.z * w, urg, d > 5 || inp.isDown('sprint'));
+        p.intent.face = Math.atan2(m.ball.pos.z - p.pos.z, m.ball.pos.x - p.pos.x);
+        this.receiving = true;
+      }
+    } else this.receiving = false;
+    this.preview = p.hasBall ? this.aimTarget(p, this.aimAngle(p), 'ground') : null;
     if (p.hasBall) this.withBall(p, mv, dt);
     else this.withoutBall(p, mv, dt);
   }
@@ -84,6 +200,9 @@ export class HumanControl {
     if (m.pro || this.switchCd > 0) return;
     const owner = b.owner || b.holder;
     if (owner && owner.team === this.team) return;
+    // passe nosso em andamento: o controle fica com quem vai receber
+    const pt = m.passTarget;
+    if (pt && pt.to && pt.to.team === this.team && !b.owner && m.time - pt.time < 3.5) return;
     const dp = Math.hypot(p.pos.x - b.pos.x, p.pos.z - b.pos.z);
     if (dp < 16) return;
     const c = m.closestTo(this.team, b.pos.x, b.pos.z);
@@ -133,25 +252,11 @@ export class HumanControl {
       return;
     }
     if (p.busy) return;
-    if (inp.pressed('pass')) {
-      const t = this.pickTarget(p, mv, 'ground');
-      if (t) A.pass(m, p, t, 'ground'); else A.pass(m, p, null, 'ground', { target: { x: p.pos.x + Math.cos(p.ang) * 15, z: p.pos.z + Math.sin(p.ang) * 15 } });
-    } else if (inp.pressed('through')) {
-      const t = this.pickTarget(p, mv, 'through');
-      if (t) A.pass(m, p, t, 'through', { lead: 6 + mv.mag * 4 });
-    } else if (inp.pressed('lob')) {
-      const crossZone = p.team.ai.tx(p.pos.x) > 0.7 && Math.abs(p.pos.z) > 13;
-      if (crossZone) {
-        const gx = p.team.dir * PITCH.HL;
-        const tx = gx - p.team.dir * (mv.mag > 0.3 ? 6 + Math.max(0, -mv.x * p.team.dir) * 6 : 8);
-        const tz = mv.mag > 0.3 ? clamp(mv.z * 9, -9, 9) : -Math.sign(p.pos.z) * 2;
-        A.pass(m, p, null, 'cross', { target: { x: tx, z: tz } });
-      } else {
-        const t = this.pickTarget(p, mv, 'lob');
-        if (t) A.pass(m, p, t, 'lob');
-        else A.pass(m, p, null, 'lob', { target: { x: p.pos.x + Math.cos(p.ang) * 30, z: p.pos.z + Math.sin(p.ang) * 30 } });
-      }
-    } else if (inp.pressed('skill')) {
+    const ang = this.aimAngle(p);
+    if (inp.pressed('pass')) this.aimedPass(p, 'ground', ang);
+    else if (inp.pressed('through')) this.aimedPass(p, 'through', ang);
+    else if (inp.pressed('lob')) this.aimedPass(p, 'lob', ang);
+    else if (inp.pressed('skill')) {
       let dx = mv.x, dz = mv.z;
       if (inp.padRight.x || inp.padRight.y) {
         const f = this.camera.groundForward();
@@ -176,7 +281,7 @@ export class HumanControl {
     if (!owner) {
       const high = b.pos.y > 1.2;
       const anyPress = inp.pressed('shoot') || inp.pressed('pass') || inp.pressed('finesse') || inp.pressed('power') || inp.pressed('lob') || inp.pressed('through');
-      if (anyPress) this.buffer = { shoot: inp.pressed('shoot') || inp.pressed('finesse') || inp.pressed('power'), pass: inp.pressed('pass'), lob: inp.pressed('lob'), through: inp.pressed('through'), t: m.time, mv };
+      if (anyPress) this.buffer = { shoot: inp.pressed('shoot') || inp.pressed('finesse') || inp.pressed('power'), pass: inp.pressed('pass'), lob: inp.pressed('lob'), through: inp.pressed('through'), t: m.time, mv, ang: this.aimAngle(p) };
       const buf = this.buffer && m.time - this.buffer.t < 0.7 ? this.buffer : null;
       if (buf && !p.busy) {
         if (high && dBall < 2.2 && b.pos.y < 3) {
@@ -184,16 +289,16 @@ export class HumanControl {
           const dGoal = Math.hypot(gx - p.pos.x, p.pos.z);
           let target = null;
           if (buf.shoot && dGoal < 22) target = { x: gx, y: 1.0, z: clamp(buf.mv.z * 3, -3, 3), goal: true };
-          else if (buf.pass || buf.through) { const t = this.pickTarget(p, buf.mv, 'ground'); if (t) target = { x: t.pos.x, y: 0.5, z: t.pos.z }; }
+          else if (buf.pass || buf.through) { const t = this.aimTarget(p, buf.ang, 'ground'); target = t ? { x: t.pos.x, y: 0.5, z: t.pos.z } : { ...this.freeTarget(p, buf.ang, 12), y: 0.5 }; }
           A.header(m, p, target);
           this.buffer = null;
           return;
         }
         if (!high && dBall < 1.6 && p.cooldown <= 0) {
           if (buf.shoot) A.shoot(m, p, { power: 0.75, aimZ: buf.mv.mag > 0.35 ? clamp(buf.mv.z * 1.4, -1, 1) : null });
-          else if (buf.pass) { const t = this.pickTarget(p, buf.mv, 'ground'); if (t) A.pass(m, p, t, 'ground'); }
-          else if (buf.through) { const t = this.pickTarget(p, buf.mv, 'through'); if (t) A.pass(m, p, t, 'through'); }
-          else if (buf.lob) { const t = this.pickTarget(p, buf.mv, 'lob'); if (t) A.pass(m, p, t, 'lob'); }
+          else if (buf.pass) this.aimedPass(p, 'ground', buf.ang);
+          else if (buf.through) this.aimedPass(p, 'through', buf.ang);
+          else if (buf.lob) this.aimedPass(p, 'lob', buf.ang);
           this.buffer = null;
           return;
         }
@@ -203,11 +308,17 @@ export class HumanControl {
     // defesa
     if (owner && owner.team !== this.team) {
       const dO = Math.hypot(owner.pos.x - p.pos.x, owner.pos.z - p.pos.z);
-      if (inp.pressed('pass')) {
-        if (dO < 2.6) A.tackle(m, p);
-      } else if (inp.pressed('shoot')) {
+      if (inp.pressed('pass') || inp.pressed('tackle')) {
+        // perto: dá o bote; longe: investe no portador e desarma ao chegar
+        if (dO < 2.6) A.tackle(m, p); else this.lungeUntil = m.time + 1.0;
+      } else if (inp.pressed('shoot') || inp.pressed('slide')) {
         const ang = mv.mag > 0.3 ? Math.atan2(mv.z, mv.x) : Math.atan2(owner.pos.z - p.pos.z, owner.pos.x - p.pos.x);
         A.slide(m, p, ang);
+        this.lungeUntil = 0;
+      }
+      if (this.lungeUntil > m.time && !p.busy) {
+        p.moveTo(owner.pos.x + owner.vel.x * 0.3, owner.pos.z + owner.vel.z * 0.3, 1, true, 0.05);
+        if (dO < 2.2) { A.tackle(m, p); this.lungeUntil = 0; }
       }
       if (inp.isDown('through')) this.team.callPress = true;
       if (inp.isDown('lob')) {
@@ -219,7 +330,7 @@ export class HumanControl {
         p.intent.face = Math.atan2(owner.pos.z - p.pos.z, owner.pos.x - p.pos.x);
         p.intent.jockey = true;
       }
-    } else if (!owner && inp.pressed('shoot') && dBall < 4 && dBall > 1.6) {
+    } else if (!owner && (inp.pressed('shoot') || inp.pressed('slide')) && dBall < 4 && dBall > 1.6) {
       // carrinho em bola dividida
       A.slide(m, p, Math.atan2(b.pos.z - p.pos.z, b.pos.x - p.pos.x));
     }

@@ -105,6 +105,12 @@ export class Match {
     pointer.position.set(0, 0.02, 0);
     this.pointer = pointer;
     scene.add(this.ring, this.arrow, this.pointer);
+    // companheiro que receberá o passe pela mira
+    this.targetRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.72, 28).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: '#2bd9ff', transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false }));
+    this.targetRing.renderOrder = 2;
+    this.targetRing.visible = false;
+    scene.add(this.targetRing);
     // alvo de mira em bolas paradas
     this.aimMarker = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.75, 24).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: '#2bd9ff', transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
@@ -135,7 +141,7 @@ export class Match {
 
   disposeVisuals() {
     for (const t of this.teams) for (const p of t.players) if (p.avatar) { p.avatar.root.removeFromParent(); p.avatar.dispose(); }
-    for (const o of [this.blob, this.ring, this.arrow, this.pointer, this.aimMarker]) {
+    for (const o of [this.blob, this.ring, this.arrow, this.pointer, this.aimMarker, this.targetRing]) {
       if (!o) continue;
       o.removeFromParent();
       o.geometry.dispose();
@@ -350,10 +356,11 @@ export class Match {
       const dx = b.pos.x - (p.pos.x + p.dirX * 0.25), dz = b.pos.z - (p.pos.z + p.dirZ * 0.25);
       const d = Math.hypot(dx, dz);
       const inBox = this.inOwnBox(p, b.pos.x, b.pos.z);
+      const intended = this.passTarget && this.passTarget.to === p;
       let reach;
       if (p.isGK && inBox) reach = b.pos.y < 2.5 ? 1.05 : 0;
-      else if (b.pos.y < 0.85) reach = 0.68 + p.a.dri * 0.002;
-      else if (b.pos.y < 1.75) reach = 0.45;
+      else if (b.pos.y < 0.85) reach = 0.68 + p.a.dri * 0.002 + (intended ? 0.28 : 0);
+      else if (b.pos.y < 1.75) reach = intended ? 0.7 : 0.45;
       else reach = 0;
       if (d < reach && d < bd) { bd = d; best = p; }
     }
@@ -367,7 +374,7 @@ export class Match {
       this.gkCatch(p);
       return;
     }
-    const limit = 14 + p.a.dri * 0.1 + (p.isGK ? 4 : 0);
+    const limit = 14 + p.a.dri * 0.1 + (p.isGK ? 4 : 0) + (this.passTarget && this.passTarget.to === p ? 9 : 0);
     if (rel > limit && Math.random() < 0.6) {
       // domínio ruim: a bola espirra
       const k = 0.3;
@@ -1315,8 +1322,20 @@ export class Match {
         this.ring.position.set(c.pos.x, 0.03, c.pos.z);
         const h = (c.data.look?.height || 1.8) + 0.45 + c.y;
         this.arrow.position.set(c.pos.x, h + Math.sin(this.time * 5) * 0.06, c.pos.z);
-        this.pointer.position.set(c.pos.x + c.dirX * 1.05, 0.03, c.pos.z + c.dirZ * 1.05);
-        this.pointer.rotation.y = -c.ang;
+        // seta = direção da mira (analógico); sem analógico, para onde o jogador olha
+        const hc = this.humanControl;
+        const aimA = hc && hc.aimHeld ? hc.aimAng : c.ang;
+        this.pointer.position.set(c.pos.x + Math.cos(aimA) * 1.15, 0.03, c.pos.z + Math.sin(aimA) * 1.15);
+        this.pointer.rotation.y = -aimA;
+      }
+    }
+    if (this.targetRing) {
+      const tp = this.humanControl && this.humanControl.preview;
+      const show = !!tp && this.state === 'play' && !tp.sentOff;
+      this.targetRing.visible = show;
+      if (show) {
+        this.targetRing.position.set(tp.pos.x, 0.035, tp.pos.z);
+        this.targetRing.scale.setScalar(1 + Math.sin(this.time * 8) * 0.06);
       }
     }
   }

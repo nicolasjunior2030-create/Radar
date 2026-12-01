@@ -319,19 +319,52 @@ select option { background: #0b1222; }
 .pause-quick.open { display: flex; }
 
 /* ------------------------------------------------------------ controles de toque */
-.touch-layer { position: absolute; inset: 0; z-index: 6; touch-action: none; }
-.tc-stick-zone { position: absolute; left: 0; top: 18%; bottom: 0; width: 50%; }
-.tc-stick { position: absolute; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.35); background: radial-gradient(circle, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)); opacity: 0; transition: opacity 0.15s; pointer-events: none; left: 18%; top: 72%; }
-.tc-stick.on { opacity: 1; }
-.tc-knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfd8e6); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
-.tc-btn { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08)); border: 2px solid rgba(255, 255, 255, 0.45); backdrop-filter: blur(3px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); transition: transform 0.06s, background 0.1s; }
-.tc-btn.main { background: radial-gradient(circle at 35% 30%, rgba(200, 255, 46, 0.6), rgba(200, 255, 46, 0.22)); border-color: var(--volt); }
-.tc-btn.def { border-color: var(--cyan); }
-.tc-btn.down { transform: scale(0.9); background: rgba(200, 255, 46, 0.55); }
-.tc-label { font-family: var(--font-title); font-weight: 800; font-style: italic; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); pointer-events: none; text-align: center; line-height: 1; }
-.touch-layer.editing { background: rgba(0, 0, 0, 0.45); z-index: 40; }
-.touch-layer.editing .tc-btn { outline: 2px dashed var(--volt); outline-offset: 4px; }
+.touch-layer { position: absolute; inset: 0; z-index: 6; touch-action: none; -webkit-user-select: none; user-select: none; }
+.tc-stick { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(10, 14, 24, 0.42) 0%, rgba(10, 14, 24, 0.55) 62%, rgba(10, 14, 24, 0.25) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.26); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 0 0 10px rgba(255, 255, 255, 0.03);
+  transition: opacity 0.2s, border-color 0.2s; opacity: 0.72; }
+.tc-stick.on { opacity: 1; border-color: rgba(200, 255, 46, 0.65); }
+.tc-stick.moved { transition: none; }
+.tc-stick-ring { position: absolute; inset: 22%; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, 0.18); }
+.tc-stick-arrow { position: absolute; left: 50%; top: 50%; width: 112%; height: 0; opacity: 0; transform: translate(-50%, -50%); pointer-events: none; }
+.tc-stick-arrow::after { content: ''; position: absolute; right: -2px; top: -7px; border-left: 12px solid var(--volt); border-top: 7px solid transparent; border-bottom: 7px solid transparent; filter: drop-shadow(0 0 4px rgba(200, 255, 46, 0.8)); }
+.tc-knob { position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; margin: -21% 0 0 -21%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95), rgba(196, 206, 222, 0.88)); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(255, 255, 255, 0.12); }
+.tc-btn { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, rgba(30, 38, 56, 0.62), rgba(6, 9, 16, 0.72));
+  border: 2px solid rgba(255, 255, 255, 0.34); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); transition: transform 0.07s, background 0.1s, border-color 0.15s, opacity 0.2s; }
+.tc-icon { display: flex; width: var(--ic, 30px); height: var(--ic, 30px); pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+.tc-icon svg { width: 100%; height: 100%; }
+.tc-label { font-family: var(--font-title); font-weight: 700; font-style: italic; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.88); pointer-events: none; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); white-space: nowrap; }
+.tc-btn.main { border: 3px solid rgba(200, 255, 46, 0.85); background: radial-gradient(circle at 50% 38%, rgba(48, 62, 30, 0.6), rgba(8, 12, 10, 0.74)); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 22px rgba(200, 255, 46, 0.18); }
+.tc-btn.main .tc-label { font-size: 12.5px; color: var(--volt); }
+.tc-btn.sprint { border-color: rgba(43, 217, 255, 0.6); }
+.tc-btn.def { border-color: rgba(43, 217, 255, 0.7); }
+.tc-btn.main.def { border-color: var(--cyan); background: radial-gradient(circle at 50% 38%, rgba(20, 54, 70, 0.62), rgba(6, 10, 16, 0.74)); }
+.tc-btn.main.def .tc-label { color: var(--cyan); }
+.tc-btn.dim { opacity: 0.42; }
+.tc-btn.down { transform: scale(0.9); background: radial-gradient(circle, rgba(200, 255, 46, 0.42), rgba(10, 16, 8, 0.7)); border-color: var(--volt); }
+.tc-btn.def.down { background: radial-gradient(circle, rgba(43, 217, 255, 0.42), rgba(6, 12, 18, 0.7)); }
+.touch-layer.editing { background: rgba(0, 0, 0, 0.5); z-index: 40; }
+.touch-layer.editing .tc-btn, .touch-layer.editing .tc-stick { outline: 2px dashed var(--volt); outline-offset: 4px; opacity: 1; cursor: grab; }
+.touch-layer.editing .tc-stick { pointer-events: auto; }
 .touch-editor-bar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 41; display: flex; gap: 10px; align-items: center; background: var(--panel-2); padding: 10px 14px; border: 1px solid var(--line-2); flex-wrap: wrap; justify-content: center; max-width: 94vw; }
+/* HUD reorganizado quando há controles de toque (nada fica por baixo dos botões) */
+.touch-ui .radar { left: 50%; right: auto; bottom: auto; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: 150px; height: 97px; opacity: 0.9; }
+.touch-ui .hud-prompt { bottom: auto; top: calc(112px + env(safe-area-inset-top, 0px)); }
+.touch-ui .power-bar { bottom: auto; top: calc(148px + env(safe-area-inset-top, 0px)); }
+.touch-ui .hud-feed { right: auto; left: calc(18px + var(--safe-l)); top: 60px; align-items: flex-start; }
+.touch-ui .feed-item { border-right: 0; border-left: 3px solid var(--volt); }
+.touch-ui .player-tag { display: none !important; }
+.touch-ui .hud-banner { top: calc(118px + env(safe-area-inset-top, 0px)); }
+@media (max-height: 430px) {
+  .touch-ui .radar { width: 124px; height: 80px; }
+  .touch-ui .hud-prompt { top: 92px; font-size: 12px; }
+  .touch-ui .power-bar { top: 124px; }
+  .touch-ui .hud-banner { top: 96px; padding: 6px 24px; }
+}
 
 /* ------------------------------------------------------------ cartões de jogadores */
 .pcard { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); cursor: pointer; outline: none; }

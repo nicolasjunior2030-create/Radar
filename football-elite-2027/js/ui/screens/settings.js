@@ -135,26 +135,10 @@ export class SettingsScreen {
   touchEditor() {
     const tc = new TouchControls(document.getElementById('ui'), { editor: true });
     const bar = el('div', { class: 'touch-editor-bar' },
-      el('span', {}, 'Arraste os botões para reposicionar'),
+      el('span', {}, 'Arraste os botões e o analógico para reposicionar'),
       button(t('Restaurar padrão'), () => tc.resetLayout(), { small: true }),
       button('OK', () => { tc.dispose(); bar.remove(); }, { small: true, primary: true }));
     document.getElementById('ui').appendChild(bar);
-    // mouse também pode arrastar (para testar no computador)
-    let drag = null;
-    tc.root.addEventListener('mousedown', (e) => { const b = e.target.closest('.tc-btn'); if (b) drag = b; });
-    window.addEventListener('mousemove', (e) => {
-      if (!drag) return;
-      const W = window.innerWidth, H = window.innerHeight, sz = drag.offsetWidth;
-      drag.style.right = ((W - e.clientX - sz / 2) / W) * 100 + '%';
-      drag.style.bottom = ((H - e.clientY - sz / 2) / H) * 100 + '%';
-    });
-    window.addEventListener('mouseup', () => {
-      if (!drag) return;
-      const lay = { ...(getSettings().touchLayout || {}) };
-      lay[drag.dataset.id] = { r: parseFloat(drag.style.right), b: parseFloat(drag.style.bottom) };
-      setSetting('touchLayout', lay);
-      drag = null;
-    });
   }
 
   back() { this.app.mainMenu(); }
