@@ -105,7 +105,7 @@ export class Stadium {
     const map = this.track(grassTexture(q, this.opts.grassPattern));
     const detail = this.track(grassDetailTexture());
     const Mat = q === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
-    const mat = this.track(new Mat({ map, roughness: 0.95, metalness: 0 }));
+    const mat = this.track(new Mat(Mat === THREE.MeshStandardMaterial ? { map, roughness: 0.95, metalness: 0 } : { map }));
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uDetail = { value: detail };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')

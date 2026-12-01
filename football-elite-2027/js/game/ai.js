@@ -416,7 +416,8 @@ export class TeamAI {
       const prog = qT - myT;
       let v = prog * 3.2 + Math.min(open, 8) * 0.08 + (qT > 0.82 ? 0.4 : 0) - (q.isGK ? 0.8 : 0) - d * 0.012;
       v *= 1;
-      v += (safe - 1) * 1.6;
+      v += (safe - 1) * 3.0;
+      if (safe < 0.35) v -= 1.2;
       if (d > 30 && safe < 0.6) {
         // bola longa pelo alto
         res.push({ v: v * 0.8 + 0.1, kind: 'pass', to: q, type: 'lob' });
@@ -592,7 +593,7 @@ export class TeamAI {
       const corner = clamp((Math.abs(th.z) - 2.4) / 1.3, 0, 1) * 0.25 + (th.y > 1.9 ? 0.12 : 0);
       const speedF = clamp((th.speed - 16) / 20, 0, 1);
       const reachF = Math.abs(dz) / reach;
-      let p = rating * 1.12 - reachF * reachF * 0.55 - speedF * 0.32 - corner;
+      let p = 0.5 + rating * 0.52 - reachF * reachF * 0.5 - speedF * 0.28 - corner;
       if (th.t < 0.3) p -= 0.25;
       if (Math.abs(th.z) > PITCH.GOAL_HW + 0.1 || th.y > PITCH.GOAL_H + 0.1) p = 0.98; // vai para fora: deixa
       p = clamp(p, 0.04, 0.97);

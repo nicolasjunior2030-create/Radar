@@ -323,10 +323,29 @@ export class Match {
       this.contestOwner(dt);
       return;
     }
+    // defesas do goleiro (decididas na reação, aplicadas quando a bola chega)
+    for (const t of this.teams) {
+      const gk = t.gk;
+      const ps = gk && gk.pendingSave;
+      if (!ps || ps.done) continue;
+      const ahead = (b.pos.x - gk.pos.x) * t.dir;
+      if (ahead < 0.7 && ahead > -1.2) {
+        ps.done = true;
+        const reach = gk.state === 'dive' ? 3.0 : 1.4;
+        const lateral = Math.abs(b.pos.z - gk.pos.z);
+        if (ps.success && lateral < reach + 0.5 && b.pos.y < 2.8) {
+          if (ps.catch && b.speed < 26 && lateral < 1.4) this.gkCatch(gk); else this.parry(gk);
+          return;
+        }
+      }
+    }
+    // logo após um chute/passe a bola ganha alguns centímetros antes de poder ser dominada
+    if (this.time - b.lastKickTime < 0.16 && b.speed > 4) return;
     // bola solta: quem consegue dominar?
     let best = null, bd = 1e9;
     for (const t of this.teams) for (const p of t.players) {
       if (p.sentOff || p.cooldown > 0) continue;
+      if (p.isGK && p.pendingSave && !p.pendingSave.success && !p.pendingSave.done) continue;
       if (p.state === 'fallen' || p.state === 'dive' || p.state === 'slide' || p.state === 'header' || p.state === 'celebrate') continue;
       const dx = b.pos.x - (p.pos.x + p.dirX * 0.25), dz = b.pos.z - (p.pos.z + p.dirZ * 0.25);
       const d = Math.hypot(dx, dz);
@@ -466,7 +485,9 @@ export class Match {
     const dir = gk.team.dir;
     const sp = clamp(b.speed * rand(0.25, 0.45), 5, 14);
     const side = Math.sign(b.pos.z - gk.pos.z) || (Math.random() < 0.5 ? 1 : -1);
-    const ang = Math.atan2(side * rand(0.7, 1.4), dir * rand(0.3, 1));
+    // às vezes espalma para fora (escanteio), às vezes de volta para a área
+    const behind = Math.random() < 0.38;
+    const ang = behind ? Math.atan2(side * rand(0.8, 1.6), -dir * rand(0.4, 1)) : Math.atan2(side * rand(0.7, 1.4), dir * rand(0.3, 1));
     b.vel.set(Math.cos(ang) * sp, rand(2, 6), Math.sin(ang) * sp);
     b.lastTouch = gk;
     b.curl = 0;
@@ -624,8 +645,8 @@ export class Match {
     // cartões
     const lastMan = this.isLastMan(offender, victim);
     let card = null;
-    if (lastMan && Math.random() < 0.55) card = 'red';
-    else if ((sliding && fromBehind && Math.random() < 0.7) || (sliding && Math.random() < 0.25) || (fromBehind && Math.random() < 0.18)) card = 'yellow';
+    if (lastMan && sliding && Math.random() < 0.35) card = 'red';
+    else if ((sliding && fromBehind && Math.random() < 0.5) || (sliding && Math.random() < 0.1) || (fromBehind && Math.random() < 0.08)) card = 'yellow';
     if (card === 'yellow') {
       offender.yellow++;
       offender.team.stats.yellow++;

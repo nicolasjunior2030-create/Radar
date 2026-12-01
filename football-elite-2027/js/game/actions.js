@@ -77,7 +77,7 @@ export function pass(match, p, receiver, type = 'ground', opts = {}) {
   return startKick(match, p, anim, contact, dur, () => {
     const b = match.ball;
     let tx, tz;
-    let vEnd = 6.5;
+    let vEnd = 8;
     if (opts.target) { tx = opts.target.x; tz = opts.target.z; }
     else if (receiver) {
       // antecipa o movimento do receptor

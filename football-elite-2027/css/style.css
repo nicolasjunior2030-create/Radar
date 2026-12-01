@@ -414,3 +414,6 @@ select option { background: #0b1222; }
 @media (orientation: portrait) and (max-width: 700px) {
   .rotate-hint.need { display: flex; }
 }
+@media (pointer: coarse) {
+  .mm-footer > span:not(:last-child) { display: none; }
+}

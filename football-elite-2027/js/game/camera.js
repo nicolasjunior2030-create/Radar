@@ -86,7 +86,7 @@ export class CameraDirector {
         lx = tx + dir * 9; ly = 0; lz = tz;
         fov = 48;
       } else {
-        let H = 24, D = 50, baseFov = 28;
+        let H = 23, D = 49, baseFov = 25.5;
         if (mode === 'side') { H = 13; D = 36; baseFov = 38; }
         if (mode === 'custom') { H = 24 * s.camHeight; D = 50 * s.camDistance; baseFov = 30 * s.camFov; }
         else { H *= s.camHeight; D *= s.camDistance; }

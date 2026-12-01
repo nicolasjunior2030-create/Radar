@@ -246,7 +246,7 @@ export const LOGO_BIG = `<svg viewBox="0 0 520 190" class="logo-big" aria-label=
 <path d="M70 0 L140 22 V78 C140 118 110 146 70 160 C30 146 0 118 0 78 V22 Z" fill="url(#lgA)"/>
 <path d="M70 14 L126 31 V78 C126 110 102 132 70 144 C38 132 14 110 14 78 V31 Z" fill="#070a12"/>
 <path d="M42 44 H100 L93 62 H62 L59.5 72 H86 L80.5 88 H55 L48.5 116 H31 Z" fill="url(#lgA)"/>
-<path d="M98 76 L112 76 L104 116 L90 116 Z" fill="#2bd9ff"/></g>
+<path d="M96 92 H118 L115 99 H93 Z M90 106 H112 L109 113 H87 Z" fill="#2bd9ff"/></g>
 <text x="168" y="86" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="900" font-style="italic" font-size="78" fill="url(#lgB)" letter-spacing="1">FOOTBALL</text>
 <text x="168" y="148" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="900" font-style="italic" font-size="70" fill="#ffffff" letter-spacing="2">ELITE</text>
 <g transform="translate(372 104) skewX(-12)"><rect x="0" y="0" width="136" height="48" fill="#c8ff2e"/>

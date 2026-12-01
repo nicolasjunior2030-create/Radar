@@ -9,7 +9,7 @@ export class BallModel {
   constructor(design = 0, quality = 'high') {
     this.tex = ballTexture(design);
     const Mat = quality === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
-    this.mat = new Mat({ map: this.tex, roughness: 0.45, metalness: 0 });
+    this.mat = new Mat(Mat === THREE.MeshStandardMaterial ? { map: this.tex, roughness: 0.45, metalness: 0 } : { map: this.tex });
     this.geo = new THREE.SphereGeometry(BALL_R, quality === 'low' ? 16 : 24, quality === 'low' ? 12 : 16);
     this.mesh = new THREE.Mesh(this.geo, this.mat);
     this.mesh.castShadow = quality === 'high';

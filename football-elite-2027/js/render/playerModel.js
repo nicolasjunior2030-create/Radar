@@ -69,7 +69,7 @@ export function createKitMaterial(look, quality = 'high') {
     uPattern: { value: look.pattern || 0 },
   };
   const Mat = quality === 'low' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
-  const mat = new Mat({ color: 0xffffff, roughness: 0.78, metalness: 0.0 });
+  const mat = new Mat(Mat === THREE.MeshStandardMaterial ? { color: 0xffffff, roughness: 0.78, metalness: 0.0 } : { color: 0xffffff });
   mat.userData.uniforms = uniforms;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
